@@ -1,0 +1,75 @@
+# ============================================================
+#  Lab 1 – Bài 1: Phân tích độ phức tạp (Snippet 1 → 4)
+#  Trường: FPT Polytechnic
+# ============================================================
+
+# ----------------------------------------------------------
+# Snippet 1 – Vòng lặp for đơn
+# ----------------------------------------------------------
+def snippet_1(n):
+    total = 0           # 1 phép gán
+    for i in range(n):  # lặp n lần
+        total = total + 1
+    return total
+
+# Độ phức tạp: O(n)
+# Giải thích: vòng for chạy n lần, mỗi lần chỉ có 1 phép gán/cộng.
+
+
+# ----------------------------------------------------------
+# Snippet 2 – Vòng lặp for lồng nhau
+# ----------------------------------------------------------
+def snippet_2(n):
+    count = 0
+    for i in range(n):
+        for j in range(n):
+            count += 1
+    return count
+
+# Độ phức tạp: O(n^2)
+# Giải thích: có 2 vòng for lồng nhau, mỗi vòng chạy n lần → tổng n * n = n^2 bước.
+
+
+# ----------------------------------------------------------
+# Snippet 3 – Vòng while chia đôi n
+# ----------------------------------------------------------
+def snippet_3(n):
+    steps = 0
+    while n > 0:
+        n = n // 2
+        steps += 1
+    return steps
+
+# Độ phức tạp: O(log n)
+# Giải thích: mỗi vòng while chia n cho 2, nên số vòng ≈ số lần chia đôi n về 1 là log2(n).
+
+
+# ----------------------------------------------------------
+# Snippet 4 – Vòng for + hàm gọi O(1)
+# ----------------------------------------------------------
+def constant_work():
+    x = 1
+    y = 2
+    z = x + y
+    return z
+
+def snippet_4(n):
+    for i in range(n):
+        constant_work()
+
+# Độ phức tạp: O(n)
+# Giải thích: vòng for chạy n lần, mỗi lần gọi hàm O(1), nên tổng thời gian tỉ lệ tuyến tính với n.
+
+
+# ----------------------------------------------------------
+# Test chạy thử
+# ----------------------------------------------------------
+if __name__ == '__main__':
+    print("=" * 40)
+    print("  Kết quả chạy thử Bài 1")
+    print("=" * 40)
+    print(f"Snippet 1(10)  = {snippet_1(10)}   → O(n)")
+    print(f"Snippet 2(5)   = {snippet_2(5)}   → O(n²)")
+    print(f"Snippet 3(64)  = {snippet_3(64)} bước → O(log n)")
+    print(f"Snippet 4(10)  chạy xong  → O(n)")
+    print("=" * 40)

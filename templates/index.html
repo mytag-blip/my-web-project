@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 1 – Độ phức tạp thuật toán | FPT Polytechnic</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root {
+    --bg: #0d1117; --bg2: #161b22; --bg3: #21262d;
+    --border: #30363d; --text: #e6edf3; --text2: #8b949e;
+    --green: #3fb950; --blue: #58a6ff; --orange: #f0883e;
+    --purple: #bc8cff; --red: #ff7b72; --yellow: #e3b341;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Segoe UI',Arial,sans-serif; line-height:1.6; }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0d1117, #1a2332);
+    border-bottom: 1px solid var(--border);
+    padding: 40px 20px; text-align:center;
+    position:relative; overflow:hidden;
+  }
+  header::before {
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(63,185,80,0.12) 0%, transparent 60%);
+  }
+  header h1 { font-size: clamp(1.6rem,4vw,2.8rem); font-weight:800; position:relative;
+    background: linear-gradient(135deg,#3fb950,#58a6ff);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  header p { color:var(--text2); margin-top:8px; position:relative; }
+  .badges { display:flex; gap:8px; justify-content:center; margin-top:16px; flex-wrap:wrap; position:relative; }
+  .badge { background:var(--bg3); border:1px solid var(--border); border-radius:20px;
+    padding:3px 12px; font-size:0.78rem; color:var(--text2); }
+  .badge.g { border-color:var(--green); color:var(--green); }
+  .badge.b { border-color:var(--blue); color:var(--blue); }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display:flex; background:var(--bg2); border-bottom:1px solid var(--border);
+    overflow-x:auto; position:sticky; top:0; z-index:50;
+  }
+  .nav-tab {
+    padding:14px 24px; cursor:pointer; font-size:0.88rem; white-space:nowrap;
+    color:var(--text2); border-bottom:2px solid transparent;
+    transition:all 0.2s; background:none; border-top:none; border-left:none; border-right:none;
+    font-family:inherit;
+  }
+  .nav-tab:hover { color:var(--text); }
+  .nav-tab.active { color:var(--green); border-bottom-color:var(--green); }
+
+  /* CONTENT */
+  .container { max-width:960px; margin:0 auto; padding:30px 20px; }
+  .tab-page { display:none; }
+  .tab-page.active { display:block; animation:fadeIn 0.3s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  /* CARDS */
+  .card {
+    background:var(--bg2); border:1px solid var(--border);
+    border-radius:12px; overflow:hidden; margin-bottom:24px;
+  }
+  .card-header {
+    padding:16px 20px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:10px;
+  }
+  .card-header h2 { font-size:1rem; font-weight:600; }
+  .card-header .pill {
+    margin-left:auto; font-size:0.7rem; border-radius:10px;
+    padding:2px 10px; border:1px solid;
+  }
+  .pill-on  { border-color:var(--green);  color:var(--green);  background:rgba(63,185,80,0.1); }
+  .pill-on2 { border-color:var(--red);    color:var(--red);    background:rgba(255,123,114,0.1); }
+  .pill-log { border-color:var(--blue);   color:var(--blue);   background:rgba(88,166,255,0.1); }
+  .pill-nlogn { border-color:var(--orange); color:var(--orange); background:rgba(240,136,62,0.1); }
+  .card-body { padding:20px; }
+
+  /* CODE */
+  .code-block {
+    background:#010409; border:1px solid var(--border); border-radius:8px;
+    padding:16px; font-family:'Courier New',monospace; font-size:0.82rem;
+    line-height:1.8; overflow-x:auto; position:relative; margin:12px 0;
+  }
+  .kw { color:#ff7b72; } .fn { color:#d2a8ff; } .st { color:#a5d6ff; }
+  .cm { color:#8b949e; font-style:italic; } .nm { color:#79c0ff; }
+
+  /* EXPLAIN */
+  .explain {
+    background:var(--bg3); border-radius:8px; padding:12px 16px;
+    border-left:3px solid var(--blue); font-size:0.88rem;
+    color:var(--text2); margin:12px 0;
+  }
+  .explain strong { color:var(--text); }
+
+  /* CHART */
+  .chart-box { background:var(--bg3); border-radius:10px; padding:20px; margin:16px 0; }
+  .chart-box canvas { max-height:300px; }
+
+  /* TABLE */
+  table { width:100%; border-collapse:collapse; font-size:0.85rem; }
+  th { background:var(--bg3); color:var(--text2); padding:10px 14px;
+       text-align:left; border-bottom:1px solid var(--border); }
+  td { padding:10px 14px; border-bottom:1px solid var(--border); }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:rgba(255,255,255,0.02); }
+  .tag-on   { color:var(--green); font-weight:600; }
+  .tag-on2  { color:var(--red);   font-weight:600; }
+  .tag-log  { color:var(--blue);  font-weight:600; }
+  .tag-nlogn{ color:var(--orange);font-weight:600; }
+
+  /* RESULT BOX */
+  .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin:16px 0; }
+  .result-card {
+    background:var(--bg3); border:1px solid var(--border); border-radius:8px;
+    padding:14px 16px; text-align:center;
+  }
+  .result-card .val { font-size:1.5rem; font-weight:700; margin:6px 0; }
+  .result-card .lbl { font-size:0.78rem; color:var(--text2); }
+  .result-card.green { border-color:var(--green); }
+  .result-card.red   { border-color:var(--red);   }
+
+  /* LOADING */
+  .loading { text-align:center; color:var(--text2); padding:30px; font-size:0.9rem; }
+
+  /* GRID */
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media(max-width:600px){ .grid2{ grid-template-columns:1fr; } }
+
+  /* TWOSUM */
+  .ts-card {
+    background:var(--bg3); border:1px solid var(--border); border-radius:8px;
+    padding:14px 18px; margin:8px 0; display:flex; align-items:center; gap:14px;
+  }
+  .ts-arr { font-family:monospace; font-size:0.85rem; color:var(--text2); }
+  .ts-result { margin-left:auto; font-weight:600; }
+  .ts-result.found  { color:var(--green); }
+  .ts-result.none { color:var(--red); }
+
+  footer { text-align:center; padding:30px; color:var(--text2); font-size:0.8rem;
+           border-top:1px solid var(--border); margin-top:20px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📊 Lab 1 – Độ phức tạp & Phân tích thuật toán</h1>
+  <p>FPT Polytechnic · ITA107 · Trực quan hóa bằng Python + Flask</p>
+  <div class="badges">
+    <span class="badge g">Python 3</span>
+    <span class="badge b">Flask</span>
+    <span class="badge">Big-O Notation</span>
+    <span class="badge">Chart.js</span>
+  </div>
+</header>
+
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="showTab('bai1')">📘 Bài 1 – Snippet 1–4</button>
+  <button class="nav-tab" onclick="showTab('bai2')">📗 Bài 2 – Snippet 5–8</button>
+  <button class="nav-tab" onclick="showTab('bai3')">📙 Bài 3 – Two Sum</button>
+  <button class="nav-tab" onclick="showTab('tomtat')">📋 Tóm tắt</button>
+</div>
+
+<!-- ===================== BÀI 1 ===================== -->
+<div class="tab-page active" id="tab-bai1">
+<div class="container">
+
+  <div class="card">
+    <div class="card-header">
+      <span>📈</span>
+      <h2>Biểu đồ số bước theo n — Bài 1</h2>
+    </div>
+    <div class="card-body">
+      <div class="explain">
+        Biểu đồ bên dưới so sánh số bước thực tế khi chạy từng snippet với n tăng dần.
+        Bạn có thể thấy rõ <strong>O(n²) tăng rất nhanh</strong> so với O(n) và O(log n).
+      </div>
+      <div class="chart-box">
+        <canvas id="chartBai1"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Snippet 1 -->
+  <div class="card">
+    <div class="card-header">
+      <span>1️⃣</span>
+      <h2>Snippet 1 – Vòng lặp for đơn</h2>
+      <span class="pill pill-on">O(n)</span>
+    </div>
+    <div class="card-body">
+      <div class="code-block">
+<span class="kw">def</span> <span class="fn">snippet_1</span>(n):
+    total = <span class="nm">0</span>              <span class="cm"># 1 phép gán</span>
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n):  <span class="cm"># lặp n lần</span>
+        total = total + <span class="nm">1</span>
+    <span class="kw">return</span> total
+
+<span class="cm"># Độ phức tạp: O(n)</span>
+<span class="cm"># Giải thích: vòng for chạy n lần, mỗi lần chỉ có 1 phép gán/cộng.</span>
+      </div>
+      <div class="explain">
+        Vòng <code>for</code> chạy đúng <strong>n lần</strong>, mỗi lần thực hiện 1 phép cộng đơn giản.
+        Số bước tỉ lệ thẳng với n → <strong>O(n)</strong>.
+      </div>
+    </div>
+  </div>
+
+  <!-- Snippet 2 -->
+  <div class="card">
+    <div class="card-header">
+      <span>2️⃣</span>
+      <h2>Snippet 2 – Vòng lặp for lồng nhau</h2>
+      <span class="pill pill-on2">O(n²)</span>
+    </div>
+    <div class="card-body">
+      <div class="code-block">
+<span class="kw">def</span> <span class="fn">snippet_2</span>(n):
+    count = <span class="nm">0</span>
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n):    <span class="cm"># vòng ngoài: n lần</span>
+        <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(n):  <span class="cm"># vòng trong: n lần</span>
+            count += <span class="nm">1</span>       <span class="cm"># tổng: n × n = n² lần</span>
+    <span class="kw">return</span> count
+
+<span class="cm"># Độ phức tạp: O(n^2)</span>
+<span class="cm"># Giải thích: 2 vòng for lồng nhau, mỗi vòng n lần → n × n = n² bước.</span>
+      </div>
+      <div class="explain">
+        Vòng ngoài chạy <strong>n lần</strong>, với mỗi i, vòng trong cũng chạy <strong>n lần</strong>
+        → tổng = n × n = <strong>n² bước</strong> → O(n²).
+      </div>
+    </div>
+  </div>
+
+  <!-- Snippet 3 -->
+  <div class="card">
+    <div class="card-header">
+      <span>3️⃣</span>
+      <h2>Snippet 3 – Vòng while chia đôi</h2>
+      <span class="pill pill-log">O(log n)</span>
+    </div>
+    <div class="card-body">
+      <div class="code-block">
+<span class="kw">def</span> <span class="fn">snippet_3</span>(n):
+    steps = <span class="nm">0</span>
+    <span class="kw">while</span> n > <span class="nm">0</span>:
+        n = n // <span class="nm">2</span>   <span class="cm"># chia đôi mỗi lần → n, n/2, n/4...</span>
+        steps += <span class="nm">1</span>
+    <span class="kw">return</span> steps
+
+<span class="cm"># Độ phức tạp: O(log n)</span>
+<span class="cm"># Giải thích: mỗi vòng while chia n cho 2, số vòng ≈ log₂(n).</span>
+      </div>
+      <div class="explain">
+        n=64 → 32 → 16 → 8 → 4 → 2 → 1 → 0: chỉ <strong>7 bước</strong> (log₂64=6).
+        Tăng n lên gấp đôi chỉ thêm 1 bước → <strong>O(log n)</strong>.
+      </div>
+    </div>
+  </div>
+
+  <!-- Snippet 4 -->
+  <div class="card">
+    <div class="card-header">
+      <span>4️⃣</span>
+      <h2>Snippet 4 – Vòng for + hàm O(1)</h2>
+      <span class="pill pill-on">O(n)</span>
+    </div>
+    <div class="card-body">
+      <div class="code-block">
+<span class="kw">def</span> <span class="fn">constant_work</span>():
+    x = <span class="nm">1</span>; y = <span class="nm">2</span>; z = x + y
+    <span class="kw">return</span> z           <span class="cm"># luôn 3 bước → O(1)</span>
+
+<span class="kw">def</span> <span class="fn">snippet_4</span>(n):
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n):
+        <span class="fn">constant_work</span>()   <span class="cm"># gọi n lần × O(1) = O(n)</span>
+
+<span class="cm"># Độ phức tạp: O(n)</span>
+<span class="cm"># Giải thích: vòng for chạy n lần, mỗi lần gọi hàm O(1) → tổng O(n).</span>
+      </div>
+      <div class="explain">
+        <code>constant_work()</code> luôn thực hiện đúng 3 bước dù n bao nhiêu → <strong>O(1)</strong>.
+        Gọi nó n lần trong vòng for → tổng = n × O(1) = <strong>O(n)</strong>.
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ===================== BÀI 2 ===================== -->
+<div class="tab-page" id="tab-bai2">
+<div class="container">
+
+  <div class="card">
+    <div class="card-header"><span>📈</span><h2>Biểu đồ so sánh — Bài 2</h2></div>
+    <div class="card-body">
+      <div class="chart-box"><canvas id="chartBai2"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Snippet 5 -->
+  <div class="card">
+    <div class="card-header">
+      <span>5️⃣</span>
+      <h2>Snippet 5 – Vòng for với range(i)</h2>
+      <span class="pill pill-on2">O(n²)</span>
+    </div>
+    <div class="card-body">
+      <div class="code-block">
+<span class="kw">def</span> <span class="fn">snippet_5</span>(n):
+    total = <span class="nm">0</span>
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n):
+        <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(i):  <span class="cm"># i=0→0 lần, i=1→1 lần...</span>
+            total += <span class="nm">1</span>
+    <span class="kw">return</span> total           <span class="cm"># tổng = 0+1+2+...+(n-1) = n(n-1)/2</span>
+
+<span class="cm"># Độ phức tạp: O(n^2)</span>
+<span class="cm"># Giải thích: tổng số lần lặp = n(n-1)/2 ≈ n²/2 → bỏ hằng số → O(n²).</span>
+      </div>
+      <div class="explain">
+        Tổng số bước = 0+1+2+...+(n-1) = <strong>n(n-1)/2</strong>.
+        Big-O bỏ hằng số → vẫn là <strong>O(n²)</strong>.
+      </div>
+    </div>
+  </div>
+
+  <!-- Snippet 6 -->
+  <div class="card">
+    <div class="card-header">
+      <span>6️⃣</span>
+      <h2>Snippet 6 – While + For lồng nhau</h2>
+      <span class="pill pill-nlogn">O(n log n)</span>
+    </div>
+    <div class="card-body">
+      <div class="code-block">
+<span class="kw">def</span> <span class="fn">snippet_6</span>(n):
+    k = <span class="nm">1</span>; total = <span class="nm">0</span>
+    <span class="kw">while</span> k < n:           <span class="cm"># k: 1,2,4,8,... → lặp log₂(n) lần</span>
+        <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n): <span class="cm"># for: n lần mỗi vòng while</span>
+            total += <span class="nm">1</span>
+        k = k * <span class="nm">2</span>
+    <span class="kw">return</span> total
+
+<span class="cm"># Độ phức tạp: O(n log n)</span>
+<span class="cm"># Giải thích: while lặp log₂(n) lần, mỗi lần for chạy n bước → n × log n.</span>
+      </div>
+      <div class="explain">
+        While lặp <strong>log₂(n)</strong> lần (vì k nhân đôi), mỗi lần for chạy <strong>n bước</strong>
+        → tổng = <strong>n × log n</strong> → O(n log n).
+      </div>
+    </div>
+  </div>
+
+  <!-- Snippet 7 vs 8 -->
+  <div class="card">
+    <div class="card-header"><span>⚡</span><h2>Snippet 7 vs 8 – List vs Set</h2></div>
+    <div class="card-body">
+      <div class="grid2">
+        <div>
+          <div style="color:var(--red);font-weight:600;margin-bottom:8px">❌ Snippet 7 — O(n²) CHẬM</div>
+          <div class="code-block" style="border-color:rgba(255,123,114,0.3)">
+<span class="kw">for</span> x <span class="kw">in</span> arr:
+    <span class="kw">if</span> x <span class="kw">in</span> arr:  <span class="cm"># duyệt cả list → O(n)</span>
+        count += <span class="nm">1</span>
+<span class="cm"># Tổng: O(n) × O(n) = O(n²)</span>
+          </div>
+        </div>
+        <div>
+          <div style="color:var(--green);font-weight:600;margin-bottom:8px">✅ Snippet 8 — O(n) NHANH</div>
+          <div class="code-block" style="border-color:rgba(63,185,80,0.3)">
+s = <span class="fn">set</span>(arr)   <span class="cm"># tạo set: O(n)</span>
+<span class="kw">for</span> x <span class="kw">in</span> arr:
+    <span class="kw">if</span> x <span class="kw">in</span> s:  <span class="cm"># tra set: O(1)</span>
+        count += <span class="nm">1</span>
+<span class="cm"># Tổng: O(n) + n×O(1) = O(n)</span>
+          </div>
+        </div>
+      </div>
+      <div class="explain" style="margin-top:16px">
+        <strong>Bài học quan trọng:</strong> dùng <code>in list</code> → O(n) mỗi lần kiểm tra.
+        Dùng <code>in set</code> → O(1) trung bình. Cùng kết quả nhưng tốc độ khác nhau hoàn toàn!
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ===================== BÀI 3 ===================== -->
+<div class="tab-page" id="tab-bai3">
+<div class="container">
+
+  <div class="card">
+    <div class="card-header"><span>🎯</span><h2>Bài toán Two Sum</h2></div>
+    <div class="card-body">
+      <div class="explain">
+        <strong>Đề bài:</strong> Tìm 2 chỉ số i, j sao cho <code>arr[i] + arr[j] == target</code> (i &lt; j).
+        Có 2 cách giải với độ phức tạp khác nhau.
+      </div>
+      <div class="grid2" style="margin-top:16px">
+        <div>
+          <div style="color:var(--red);font-weight:600;margin-bottom:8px">❌ O(n²) — 2 vòng for lồng</div>
+          <div class="code-block" style="border-color:rgba(255,123,114,0.3)">
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n):
+  <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(i+<span class="nm">1</span>, n):
+    <span class="kw">if</span> arr[i]+arr[j]==target:
+      <span class="kw">return</span> (i, j)
+          </div>
+        </div>
+        <div>
+          <div style="color:var(--green);font-weight:600;margin-bottom:8px">✅ O(n) — Dùng dict</div>
+          <div class="code-block" style="border-color:rgba(63,185,80,0.3)">
+seen = {}
+<span class="kw">for</span> i, v <span class="kw">in</span> <span class="fn">enumerate</span>(arr):
+  comp = target - v
+  <span class="kw">if</span> comp <span class="kw">in</span> seen:
+    <span class="kw">return</span> (seen[comp], i)
+  seen[v] = i
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Test kết quả -->
+  <div class="card">
+    <div class="card-header"><span>🧪</span><h2>Test kết quả Two Sum</h2></div>
+    <div class="card-body">
+      <div id="twosum-results" class="loading">⏳ Đang chạy test...</div>
+    </div>
+  </div>
+
+  <!-- Biểu đồ thời gian -->
+  <div class="card">
+    <div class="card-header"><span>⏱️</span><h2>So sánh thời gian chạy (ms)</h2></div>
+    <div class="card-body">
+      <div class="explain">
+        Biểu đồ đo thời gian thực tế (milliseconds) của 2 thuật toán với n tăng dần.
+        Thấy rõ O(n²) tăng nhanh hơn rất nhiều!
+      </div>
+      <div class="chart-box"><canvas id="chartBai3"></canvas></div>
+      <div id="bai3-stats" class="loading">⏳ Đang tải...</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ===================== TÓM TẮT ===================== -->
+<div class="tab-page" id="tab-tomtat">
+<div class="container">
+  <div class="card">
+    <div class="card-header"><span>📋</span><h2>Bảng tóm tắt tất cả Snippet</h2></div>
+    <div class="card-body">
+      <table>
+        <thead>
+          <tr>
+            <th>Snippet</th><th>Mô tả</th><th>Độ phức tạp</th><th>Giải thích</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Vòng for đơn</td><td class="tag-on">O(n)</td><td>1 vòng for n lần</td></tr>
+          <tr><td>2</td><td>Vòng for lồng nhau</td><td class="tag-on2">O(n²)</td><td>2 vòng × n lần = n²</td></tr>
+          <tr><td>3</td><td>While chia đôi</td><td class="tag-log">O(log n)</td><td>Chia đôi → log₂(n) bước</td></tr>
+          <tr><td>4</td><td>For + hàm O(1)</td><td class="tag-on">O(n)</td><td>n × O(1) = O(n)</td></tr>
+          <tr><td>5</td><td>For với range(i)</td><td class="tag-on2">O(n²)</td><td>Tổng 0+1+...+(n-1) = n²/2</td></tr>
+          <tr><td>6</td><td>While + For lồng</td><td class="tag-nlogn">O(n log n)</td><td>log(n) × n bước</td></tr>
+          <tr><td>7</td><td>Duyệt list + in list</td><td class="tag-on2">O(n²)</td><td>"in list" tốn O(n) mỗi lần</td></tr>
+          <tr><td>8</td><td>Duyệt list + in set</td><td class="tag-on">O(n)</td><td>"in set" chỉ tốn O(1)</td></tr>
+          <tr><td>Two Sum v1</td><td>2 vòng for lồng</td><td class="tag-on2">O(n²)</td><td>Duyệt tất cả cặp (i,j)</td></tr>
+          <tr><td>Two Sum v2</td><td>Dùng dict</td><td class="tag-on">O(n)</td><td>Tra cứu dict O(1) trong 1 vòng</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span>🧠</span><h2>Cách nhận biết Big-O nhanh</h2></div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>Dấu hiệu trong code</th><th>Độ phức tạp</th></tr></thead>
+        <tbody>
+          <tr><td>1 vòng for/while chạy n lần</td><td class="tag-on">O(n)</td></tr>
+          <tr><td>2 vòng for lồng nhau (n × n)</td><td class="tag-on2">O(n²)</td></tr>
+          <tr><td>While chia đôi / nhân đôi</td><td class="tag-log">O(log n)</td></tr>
+          <tr><td>While log(n) × for n lần bên trong</td><td class="tag-nlogn">O(n log n)</td></tr>
+          <tr><td>Không có vòng lặp phụ thuộc n</td><td style="color:var(--purple);font-weight:600">O(1)</td></tr>
+          <tr><td><code>x in list</code> bên trong vòng for</td><td class="tag-on2">O(n²) ⚠️</td></tr>
+          <tr><td><code>x in set/dict</code> bên trong vòng for</td><td class="tag-on">O(n) ✅</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+
+<footer>
+  Lab 1 – ITA107 · FPT Polytechnic · Hoàn chỉnh bởi Python + Flask + Chart.js
+</footer>
+
+<script>
+// ── Tab navigation ──────────────────────────────────────
+function showTab(id) {
+  document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (id === 'bai3' && !window.bai3Loaded) loadBai3();
+}
+
+// ── Colors ──────────────────────────────────────────────
+const COLORS = {
+  green:  'rgba(63,185,80,0.8)',
+  blue:   'rgba(88,166,255,0.8)',
+  red:    'rgba(255,123,114,0.8)',
+  orange: 'rgba(240,136,62,0.8)',
+  purple: 'rgba(188,140,255,0.8)',
+};
+Chart.defaults.color = '#8b949e';
+Chart.defaults.borderColor = '#30363d';
+
+// ── Bài 1 & 2 Chart ─────────────────────────────────────
+fetch('/api/bai12')
+  .then(r => r.json())
+  .then(data => {
+    // Bài 1
+    new Chart(document.getElementById('chartBai1'), {
+      type: 'line',
+      data: {
+        labels: data.labels,
+        datasets: [
+          { label: 'Snippet 1 — O(n)',     data: data.snippet1, borderColor: COLORS.green,  backgroundColor: 'transparent', tension: 0.3, pointRadius: 4 },
+          { label: 'Snippet 2 — O(n²)',    data: data.snippet2, borderColor: COLORS.red,    backgroundColor: 'transparent', tension: 0.3, pointRadius: 4 },
+          { label: 'Snippet 3 — O(log n)', data: data.snippet3, borderColor: COLORS.blue,   backgroundColor: 'transparent', tension: 0.3, pointRadius: 4 },
+        ]
+      },
+      options: { responsive: true, plugins: { legend: { position: 'top' }, title: { display: true, text: 'Số bước thực tế theo n (Snippet 1–3)' } } }
+    });
+
+    // Bài 2
+    new Chart(document.getElementById('chartBai2'), {
+      type: 'line',
+      data: {
+        labels: data.labels,
+        datasets: [
+          { label: 'Snippet 5 — O(n²)',      data: data.snippet5, borderColor: COLORS.red,    backgroundColor: 'transparent', tension: 0.3, pointRadius: 4 },
+          { label: 'Snippet 6 — O(n log n)', data: data.snippet6, borderColor: COLORS.orange, backgroundColor: 'transparent', tension: 0.3, pointRadius: 4 },
+          { label: 'Snippet 1 — O(n)',        data: data.snippet1, borderColor: COLORS.green,  backgroundColor: 'transparent', tension: 0.3, pointRadius: 4 },
+          { label: 'Snippet 3 — O(log n)',    data: data.snippet3, borderColor: COLORS.blue,   backgroundColor: 'transparent', tension: 0.3, pointRadius: 4 },
+        ]
+      },
+      options: { responsive: true, plugins: { legend: { position: 'top' }, title: { display: true, text: 'So sánh tốc độ tăng (Snippet 5–8)' } } }
+    });
+  });
+
+// ── Bài 3 ───────────────────────────────────────────────
+window.bai3Loaded = false;
+
+function loadBai3() {
+  window.bai3Loaded = true;
+
+  // Test Two Sum
+  fetch('/api/twosum_test')
+    .then(r => r.json())
+    .then(tests => {
+      let html = '';
+      tests.forEach(t => {
+        const found = t.result !== null;
+        html += `<div class="ts-card">
+          <div>
+            <div style="font-size:0.8rem;color:var(--text2)">arr = [${t.arr.join(', ')}]  |  target = ${t.target}</div>
+          </div>
+          <div class="ts-result ${found ? 'found' : 'none'}">
+            ${found ? `✅ (${t.result[0]}, ${t.result[1]}) → ${t.values[0]} + ${t.values[1]} = ${t.target}` : '❌ Không tìm thấy'}
+          </div>
+        </div>`;
+      });
+      document.getElementById('twosum-results').innerHTML = html;
+    });
+
+  // Biểu đồ thời gian
+  fetch('/api/bai3')
+    .then(r => r.json())
+    .then(rows => {
+      const labels = rows.map(r => 'n=' + r.n);
+      const on2    = rows.map(r => r.on2_ms);
+      const on     = rows.map(r => r.on_ms);
+
+      new Chart(document.getElementById('chartBai3'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'O(n²) — two_sum_quadratic (ms)', data: on2, backgroundColor: COLORS.red },
+            { label: 'O(n)  — two_sum_linear (ms)',    data: on,  backgroundColor: COLORS.green },
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: 'top' }, title: { display: true, text: 'Thời gian chạy (ms) — O(n²) vs O(n)' } },
+          scales: { y: { beginAtZero: true, title: { display: true, text: 'Milliseconds (ms)' } } }
+        }
+      });
+
+      // Stats
+      const maxOn2 = Math.max(...on2).toFixed(4);
+      const maxOn  = Math.max(...on).toFixed(4);
+      document.getElementById('bai3-stats').innerHTML = `
+        <div class="result-grid" style="margin-top:16px">
+          <div class="result-card red">
+            <div class="lbl">O(n²) max time (n=3000)</div>
+            <div class="val" style="color:var(--red)">${maxOn2} ms</div>
+          </div>
+          <div class="result-card green">
+            <div class="lbl">O(n) max time (n=3000)</div>
+            <div class="val" style="color:var(--green)">${maxOn} ms</div>
+          </div>
+        </div>`;
+    });
+}
+</script>
+</body>
+</html>
